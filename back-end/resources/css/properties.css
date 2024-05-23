@@ -1,0 +1,10 @@
+.properties{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+
+    margin: 50px 300px 0 300px;
+    column-gap: 30px;
+    row-gap: 30px;
+}

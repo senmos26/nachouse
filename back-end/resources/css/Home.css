@@ -1,0 +1,116 @@
+.filter_section{
+    background: url("../images/filter_section.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    height: 450px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+.filter_frame{
+    width: 900px;
+    margin: auto;
+    height: 167px;
+    background-color: rgba(22, 63, 86, 1);
+    border-radius: 10px ;
+}
+.operation_pictures{
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+    column-gap: 40px;
+    row-gap: 19px;
+    margin-top: 150px;
+}
+.villes{
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+    column-gap: 19px;
+    row-gap: 19px;
+}
+.emplacements_text{
+    text-align: center;
+    margin: 60px 0 60px 0;
+}
+.villes_container{
+    margin-top: 60px;
+}
+.voir_plus{
+    background: rgba(22, 63, 86, 1);
+    transition: all 0.3s ease;
+}
+.center{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 60px 0 60px 0 ;
+}
+.footer{
+    background: rgba(22, 63, 86, 0.27);
+}
+/* Styles pour chaque image */
+.image-container {
+    position: relative;
+    display: inline-block;
+    margin: 10px;
+}
+
+/* Styles pour l'overlay de la ville */
+.villes-container{
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+    column-gap: 19px;
+    row-gap: 19px;
+}
+
+.villes-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(22, 63, 86, 0.9); /* Fond semi-transparent */
+    color: white; /* Texte en blanc */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0; /* Masqué initialement */
+    transition: opacity 0.3s ease; /* Transition douce */
+}
+
+/* Styles pour le texte de la ville */
+.villes-overlay p {
+    margin: 0;
+    font-size: 20px;
+}
+
+/* Au survol de l'image, afficher l'overlay */
+.image-container:hover .villes-overlay {
+    opacity: 1;
+}
+.property:hover ,.voir_plus:hover{
+    transform: scale(1.1);
+}
+.property{
+    transition: all 0.3s ease;
+}
+.animated-filters {
+    /* Ajoutez vos styles d'animation ici */
+    transition: height 0.5s ease-in-out;
+    height: 0; /* Initialisez la hauteur à 0 pour que les sélecteurs soient initialement cachés */
+    overflow: hidden; /* Cache tout contenu dépassant de la boîte */
+}
+
+/* Appliquez une hauteur appropriée lorsque les filtres sont affichés */
+.animated-filters.show {
+    height: auto; /* La hauteur automatique permet d'afficher tous les sélecteurs */
+}
+
+.ope{
+    width: 200px;
+    border: 1px solid red;
+}
