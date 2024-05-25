@@ -17,7 +17,7 @@ class Bien extends Model
     {
         // Récupérer les biens avec une publication validée incluant les relations 'type' et 'photo'
         return self::whereHas('publication', function ($query) {
-            $query->where('validation', true);
+            $query->where('validation', 1);
         })->with('type', 'photo')->get();
     }
 
@@ -73,7 +73,7 @@ class Bien extends Model
     {
         return $this->photo ? asset('storage/' . $this->photo->src_image) : null;
     }
-    
+
     public function publication()
     {
         return $this->hasOne(Publication::class);

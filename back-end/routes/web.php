@@ -71,6 +71,9 @@ Route::group(['middleware' => 'auth'], function() {
     Route::group(['middleware' => 'checkRole:admin'], function() {
         Route::get('/adminDashboard',[AdminController::class,'index'])->name('adminDashboard');
         Route::get('/adminDashboard/publications',[AdminController::class,'publications'])->name('adminDashboard.biens');
+        Route::delete('/publications/{id}', [AdminController::class, 'destroy'])->name('publications.destroy');
+        Route::put('/publications/{id}/validate', [AdminController::class, 'validatePublication'])->name('publications.validate');
+        Route::put('/publications/{id}/devalidate', [AdminController::class, 'devalidatePublication'])->name('publications.devalidate');
 
         // Route::inertia('/adminDashboard','Admin')->name('adminDashboard');
     });

@@ -99,7 +99,7 @@ class BienController extends Controller
     }
     public function index(Request $request)
     {
-        $biens = Bien::with('type', 'photo')->inRandomOrder()->limit(6)->get();
+        $biens = Bien::getBiensWithValidatedPublication();
         $types = Type::all();
         $villes = Ville::all();
         $operations = Operation::all();
@@ -121,7 +121,7 @@ class BienController extends Controller
 
     // Filtrer les biens en fonction des critères
     $query = Bien::query()->whereHas('publication', function ($query) {
-        $query->where('validation', true);
+        $query->where('validation', 1);
     });
 
     if (isset($validated['operation_id'])) {
