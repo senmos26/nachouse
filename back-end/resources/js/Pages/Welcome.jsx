@@ -12,89 +12,55 @@ import Filterframe from "@/Components/Filterframe";
 import biens from "@/Pages/Biens";
 import {InertiaLink} from "@inertiajs/inertia-react";
 import FilterForm from "@/Pages/FilterForm";
+import Operations from "@/Components/Operations";
+import OperationImage from "@/Components/Operations";
 
 function Welcome({ biens, types, villes, operations, auth }) {
     const [filteredBiens, setFilteredBiens] = useState(biens);
 
-    if (!auth.user) {
+
         return (
-            <div>
-                <Navbar />
-                <div className={"filter_section"}>
-                    <div className={"filter_frame"}>
-                        <FilterForm
-                            types={types}
-                            villes={villes}
-                            operations={operations}
-                            setBiens={setFilteredBiens}
-                        />
-                    </div>
-                </div>
-                <div>
-                    <div className={"operation_pictures"}>
-                        <img src={"../images/operations/image1.jpg"} alt={"image_op1"} className={"child1"} width={400} />
-                        <img src={"../images/operations/image2.jpg"} alt={"image_op2"} className={"child2"} width={400} />
-                        <img src={"../images/operations/image3.jpg"} alt={"image_op3"} className={"child3"} width={400} />
-                    </div>
-                </div>
-                <div className={"villes_container"}>
-                    <h1 className={"emplacements_text font-bold text-lg"}>Emplacements populaires</h1>
-                    <Villes />
-                </div>
-                <div className={"affichage_biens"}>
-                    <h1 className={"emplacements_text font-bold text-lg"}>Explorez les biens</h1>
-                    <div className={""}>
-                        <Properties biens={filteredBiens} />
-                    </div>
-                </div>
-                <div className={"center"}>
-                    <InertiaLink href={'/biens'} className="bg-custom  text-white font-bold py-2 px-4 rounded w-80">
-                        Voir plus
-                    </InertiaLink>
-                </div>
-                <Footer />
+<>
+
+    <AuthenticatedLayout user={auth.user}>
+        <Head title="Dashboard"/>
+        <div className={"filter_section"}>
+            <div className={"filter_frame"}>
+                <FilterForm
+                    types={types}
+                    villes={villes}
+                    operations={operations}
+                    setBiens={setFilteredBiens}
+                />
             </div>
-        );
-    } else {
-        return (
-            <AuthenticatedLayout user={auth.user}>
-                <Head title="Dashboard" />
-                <div className={"filter_section"}>
-                    <div className={"filter_frame"}>
-                        <FilterForm
-                            types={types}
-                            villes={villes}
-                            operations={operations}
-                            setBiens={setFilteredBiens}
-                        />
-                    </div>
-                </div>
-                <div>
-                    <div className={"operation_pictures"}>
-                        <img src={"../images/operations/image1.jpg"} alt={"image_op1"} className={"child1"} width={400} />
-                        <img src={"../images/operations/image2.jpg"} alt={"image_op2"} className={"child2"} width={400} />
-                        <img src={"../images/operations/image3.jpg"} alt={"image_op3"} className={"child3"} width={400} />
-                    </div>
-                </div>
-                <div className={"villes_container"}>
-                    <h1 className={"emplacements_text font-bold text-lg"}>Emplacements populaires</h1>
-                    <Villes />
-                </div>
-                <div className={"affichage_biens"}>
-                    <h1 className={"emplacements_text font-bold text-lg"}>Explorez les biens</h1>
-                    <div className={""}>
-                        <Properties biens={filteredBiens} />
-                    </div>
-                </div>
-                <div className={"center"}>
-                    <InertiaLink href={'/biens'} className="bg-custom  text-white font-bold py-2 px-4 rounded w-80">
-                        Voir plus
-                    </InertiaLink>
-                </div>
-                <Footer />
-            </AuthenticatedLayout>
-        );
-    }
+        </div>
+        <div>
+            <div className="operations_container">
+                <h1 className={"emplacements_text font-bold text-lg para"}>Les différentes opérations</h1>
+                <Operations/>
+            </div>
+        </div>
+
+        <div className={"villes_container"}>
+            <h1 className={"emplacements_text font-bold text-lg para"}>Emplacements populaires</h1>
+            <Villes/>
+        </div>
+        <div className={"affichage_biens"}>
+            <h1 className={"emplacements_text font-bold text-lg para"}>Explorez les biens</h1>
+            <div className={""}>
+                <Properties biens={filteredBiens}/>
+            </div>
+        </div>
+        <div className={"center"}>
+            <InertiaLink href={'/biens'} className="bg-custom  text-white font-bold py-2 px-4 rounded w-80">
+                Voir plus
+            </InertiaLink>
+        </div>
+
+    </AuthenticatedLayout>
+    <Footer/>
+</>     );
+
 }
 
 export default Welcome;

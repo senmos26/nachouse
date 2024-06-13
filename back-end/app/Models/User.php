@@ -45,5 +45,13 @@ class User extends Authenticatable
         return $this->belongsToMany(Bien::class, 'favoris', 'user_id', 'bien_id')
                     ->withTimestamps();
     }
+    public function biens()
+    {
+        return $this->hasMany(Bien::class);
+    }
+    public function messages()
+    {
+        return $this->hasMany(Message::class);
+    }
 
 }

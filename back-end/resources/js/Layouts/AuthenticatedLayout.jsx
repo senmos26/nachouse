@@ -1,51 +1,60 @@
 import React, { useState } from 'react';
 import Dropdown from '@/Components/Dropdown';
-import NavLink from '@/Components/NavLink';
+import NavLink from '@/Components/NavLink'; // Import du composant NavLink
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
-import { Link } from '@inertiajs/react';
 
 export default function Authenticated({ user, header, children }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
+    const [user1, setUser] = useState(user);
 
     return (
-        <div className="min-h-screen bg-gray-100">
-            <nav className="bg-white dark:bg-gray-900 fixed w-full z-20 top-0 start-0 border-b border-gray-200 dark:border-gray-600">
+        <div className="min-h-screen bg-gray-50">
+            <nav className=" bg-gray-50 fixed w-full z-20 top-0  dark:bg-gray-800 dark:border-gray-700">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between items-center h-16">
                         <div className="flex items-center space-x-8">
-                            <a href="/biens" className="flex items-center space-x-3 rtl:space-x-reverse">
-                                <span className="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">NACHOUSE</span>
+                            <a href="/" className="flex items-center space-x-3 rtl:space-x-reverse">
+                                <span className="self-center text-2xl font-semibold text-blue-700" style={{ color: 'rgba(22, 63, 86, 1)' }}>NACHOUSE</span>
                             </a>
                             <div className="hidden sm:flex space-x-4">
-                                <NavLink href={user.role === "user" ? "/userDashboard" : "/adminDashboard"}>
-                                    Dashboard
-                                </NavLink>
-                                <NavLink href="#" className="block py-2 px-3 text-gray-900 text-sm rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-700 dark:hover:bg-gray-700 dark:text-white dark:hover:text-white">
-                                    Home
-                                </NavLink>
-                                <NavLink href="#" className="block py-2 px-3 text-gray-900 text-sm rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-700 dark:hover:bg-gray-700 dark:text-white dark:hover:text-white">
-                                    About
-                                </NavLink>
-                                <NavLink href="#" className="block py-2 px-3 text-gray-900 text-sm rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-700 dark:hover:bg-gray-700 dark:text-white dark:hover:text-white">
-                                    Services
-                                </NavLink>
-                                <NavLink href="#" className="block py-2 px-3 text-gray-900 text-sm rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-700 dark:hover:bg-gray-700 dark:text-white dark:hover:text-white">
-                                    Contact
-                                </NavLink>
+                                <div className='mt-1'>
+                                    {user1 ? (
+                                        <NavLink active={user1.role === "user"?route().current("userDashboard"):route().current("adminDashboard") } className='mr-4' href={user1.role === "user" ? "/userDashboard" : "/adminDashboard"}> {/* Utilisation du composant NavLink avec la prop active */}
+                                            Dashboard
+                                        </NavLink>
+                                    ) : (
+                                        <NavLink href={""} className='mr-4'>
+                                            Dashboard
+                                        </NavLink>
+                                    )}
+                                    <NavLink href="/" active={route().current("home") } className='mr-4'>
+                                        Accueil
+                                    </NavLink>
+                                    <NavLink href="/biens" active={route().current("biens") } className='mr-4'>
+                                        Les biens
+                                    </NavLink>
+                                    <NavLink href="#" >
+                                        Contact
+                                    </NavLink>
+                                </div>
                             </div>
                         </div>
-
                         <div className="flex items-center space-x-4">
-                            <NavLink href="/biens/create" className="text-white bg-[#20334F] hover:bg-[#1B2A3C] rounded-lg text-sm px-4 py-2">
+                            <NavLink href="/biens/create" className="text-white bg-[#20334F] rounded-lg text-sm px-4 py-1 hover:text-white" style={{ backgroundColor: 'rgba(22, 63, 86, 1)' }}>
                                 Mettre en ligne un bien
                             </NavLink>
-
-                            {!user && (
-                                <button type="button" className="text-[#20334F] bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-[#20334F]/50 font-medium rounded-lg text-sm px-4 py-2 border border-[#20334F]">
-                                    Se connecter
-                                </button>
-                            )}
-                            {user && (
+                            {!user ? (
+                                <>
+                                    <a href="/login">
+                                        <button
+                                            type="button"
+                                            className="text-[#20334F] bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-[#20334F]/50 font-medium rounded-lg text-sm px-4 py-2 border border-[#20334F]"
+                                        >
+                                            Se connecter
+                                        </button>
+                                    </a>
+                                </>
+                            ) : (
                                 <div className="relative">
                                     <Dropdown>
                                         <Dropdown.Trigger>
@@ -70,7 +79,6 @@ export default function Authenticated({ user, header, children }) {
                                                 </button>
                                             </span>
                                         </Dropdown.Trigger>
-
                                         <Dropdown.Content>
                                             <Dropdown.Link href={route('profile.edit')}>Profile</Dropdown.Link>
                                             <Dropdown.Link href={route('logout')} method="post" as="button">
@@ -101,37 +109,33 @@ export default function Authenticated({ user, header, children }) {
                         </div>
                     </div>
                 </div>
-
                 <div className={`${showingNavigationDropdown ? 'block' : 'hidden'} sm:hidden`}>
                     <div className="pt-2 pb-3 space-y-1">
                         <ResponsiveNavLink href={route('dashboard')} active={route().current('dashboard')}>
                             Dashboard
                         </ResponsiveNavLink>
                     </div>
-
-                    <div className="pt-4 pb-1 border-t border-gray-200">
+                    <div className="pt-4 pb-1 border-t border-gray-200 dark:border-gray-700">
                         <div className="px-4">
-                            <div className="font-medium text-base text-gray-800">{user.name}</div>
-                            <div className="font-medium text-sm text-gray-500">{user.email}</div>
+                            {user && (
+                                <div>
+                                    <div className="font-medium text-base text-gray-800 dark:text-gray-200">{user.name}</div>
+                                    <div className="font-medium text-sm text-gray-500 dark:text-gray-400">{user.email}</div>
+                                </div>
+                            )}
                         </div>
-
                         <div className="mt-3 space-y-1">
                             <ResponsiveNavLink href={route('profile.edit')}>Profile</ResponsiveNavLink>
-
-                            <ResponsiveNavLink method="post" href={route('logout')} as="button">
-                                Log Out
-                            </ResponsiveNavLink>
+                            <ResponsiveNavLink method="post" href={route('logout')} as="button">Log Out</ResponsiveNavLink>
                         </div>
                     </div>
                 </div>
             </nav>
-
             {header && (
-                <header className="bg-white shadow">
+                <header className="bg-white shadow dark:bg-gray-800">
                     <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">{header}</div>
                 </header>
             )}
-
             <main>{children}</main>
         </div>
     );

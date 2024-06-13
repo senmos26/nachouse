@@ -147,7 +147,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                 </div>
                                 <div>
                                     <label className="block text-gray-700 font-semibold mb-2">
-                                        <FaCity className="inline-block mr-2" />
+                                        <FaCity className="inline-block mr-2"/>
                                         Ville - Secteur
                                     </label>
                                     <select
@@ -180,7 +180,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label className="block text-gray-700 font-semibold mb-2">
-                                        <FaMapMarkerAlt className="inline-block mr-2" />
+                                        <FaMapMarkerAlt className="inline-block mr-2"/>
                                         Adresse du bien
                                     </label>
                                     <input
@@ -200,7 +200,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                 </div>
                                 <div>
                                     <label className="block text-gray-700 font-semibold mb-2">
-                                        <FaHeading className="inline-block mr-2" />
+                                        <FaHeading className="inline-block mr-2"/>
                                         Titre
                                     </label>
                                     <input
@@ -220,7 +220,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                 </div>
                                 <div>
                                     <label className="block text-gray-700 font-semibold mb-2">
-                                        <FaFileAlt className="inline-block mr-2" />
+                                        <FaFileAlt className="inline-block mr-2"/>
                                         Description
                                     </label>
                                     <textarea
@@ -243,7 +243,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label className="block text-gray-700 font-semibold mb-2">
-                                        <FaMoneyBillWave className="inline-block mr-2" />
+                                        <FaMoneyBillWave className="inline-block mr-2"/>
                                         Prix (MAD)
                                     </label>
                                     <input
@@ -263,7 +263,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                 </div>
                                 <div>
                                     <label className="block text-gray-700 font-semibold mb-2">
-                                        <FaRulerCombined className="inline-block mr-2" />
+                                        <FaRulerCombined className="inline-block mr-2"/>
                                         Superficie (m²)
                                     </label>
                                     <input
@@ -285,7 +285,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         <div>
                                             <label className="block text-gray-700 font-semibold mb-2">
-                                                <FaBed className="inline-block mr-2" />
+                                                <FaBed className="inline-block mr-2"/>
                                                 Étages
                                             </label>
                                             <input
@@ -294,7 +294,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                                 value={data.etage}
                                                 onChange={handleChange}
                                                 className={inputClassNames}
-                                                placeholder="Nombre d'Étages"
+                                                placeholder="Étages"
                                                 required
                                             />
                                             {errors.etage && (
@@ -305,7 +305,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                         </div>
                                         <div>
                                             <label className="block text-gray-700 font-semibold mb-2">
-                                                <FaBed className="inline-block mr-2" />
+                                                <FaBed className="inline-block mr-2"/>
                                                 Chambres
                                             </label>
                                             <input
@@ -329,7 +329,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         <div>
                                             <label className="block text-gray-700 font-semibold mb-2">
-                                                <FaBed className="inline-block mr-2" />
+                                                <FaBed className="inline-block mr-2"/>
                                                 Chambres
                                             </label>
                                             <input
@@ -349,7 +349,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                         </div>
                                         <div>
                                             <label className="block text-gray-700 font-semibold mb-2">
-                                                <FaBath className="inline-block mr-2" />
+                                                <FaBath className="inline-block mr-2"/>
                                                 Salles de bain
                                             </label>
                                             <input
@@ -369,7 +369,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                         </div>
                                         <div>
                                             <label className="block text-gray-700 font-semibold mb-2">
-                                                <FaCar className="inline-block mr-2" />
+                                                <FaCar className="inline-block mr-2"/>
                                                 Garage
                                             </label>
                                             <input
@@ -391,7 +391,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                 {data.type_id === "3" && (
                                     <div>
                                         <label className="block text-gray-700 font-semibold mb-2">
-                                            <FaBed className="inline-block mr-2" />
+                                            <FaBed className="inline-block mr-2"/>
                                             Étages
                                         </label>
                                         <input
@@ -459,7 +459,7 @@ export default function Create({ auth, types, villes, operations, options }) {
                                 </div>
                                 <div>
                                     <label className="block text-gray-700 font-semibold mb-2">
-                                        <FaBath className="inline-block mr-2" />
+                                        <FaBath className="inline-block mr-2"/>
                                         Année de construction
                                     </label>
                                     <input
@@ -488,7 +488,8 @@ export default function Create({ auth, types, villes, operations, options }) {
                                         checked={data.statut}
                                         className="sr-only peer"
                                     />
-                                    <div className="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                                    <div
+                                        className="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
                                     <span className="ml-3 text-sm font-medium text-gray-900 dark:text-gray-300">
                                         Statut du bien
                                     </span>
@@ -498,9 +499,11 @@ export default function Create({ auth, types, villes, operations, options }) {
                             <button
                                 type="submit"
                                 className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-300"
+                                style={{backgroundColor: 'rgba(22, 63, 86, 1)'}}
                             >
                                 Ajouter le Bien
                             </button>
+
                         </form>
                     </div>
                 </div>

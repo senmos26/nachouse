@@ -43,9 +43,9 @@ class StoreBienRequest extends FormRequest
                 $rules['nbrchambres'] = 'required|integer|min:0|max:200';
                 break;
                 case '2': // Maison
-                    $rules['nbrchambres'] = 'required|integer|min:2000';
-                    $rules['nbrsallesbain'] = 'required|integer|min:200';
-                    $rules['nbrgarage'] = 'nullable|integer|min:200';
+                    $rules['nbrchambres'] = 'required|integer|max:200';
+                    $rules['nbrsallesbain'] = 'required|integer|max:200';
+                    $rules['nbrgarage'] = 'nullable|integer|max:200';
                     break;
             case '3': // Studio
                 $rules['etage'] = 'required|integer|min:0';

@@ -16,6 +16,7 @@ use App\Models\Option;
 use App\Models\Studio;
 use App\Models\Terrain;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 
@@ -43,12 +44,14 @@ class BienController extends Controller
         if ($user->favoris->contains($bien)) {
             $user->favoris()->detach($bien);
             $message = 'Le bien a été retiré des favoris.';
+            return redirect()->route('biens.show');
         } else {
             $user->favoris()->attach($bien);
             $message = 'Le bien a été ajouté aux favoris.';
+            return redirect()->route('biens.show');
         }
 
-        return Inertia::location(route('bien.details', $bien->id))->with('message', $message);
+
     }
     public function toggleFavorite(Request $request, $id)
     {
@@ -69,10 +72,10 @@ class BienController extends Controller
         // // Ajouter ou supprimer le bien des favoris de l'utilisateur
         if ($user->favoris()->where('bien_id', $bien->id)->exists()) {
             $user->favoris()->detach($bien);
-           return Inertia::render('Details', ['bien' => $bien,'options'=>$bien->options]);
+            return redirect()->route('biens.show',$bien->id);
         } else {
             $user->favoris()->attach($bien);
-            return  Inertia::render('Details', ['bien' => $bien,'options'=>$bien->options]);
+            return redirect()->route('biens.show',$bien->id);
         }
 
     }
@@ -90,7 +93,12 @@ class BienController extends Controller
         // Récupérer les URLs des images pour chaque bien
         foreach ($biens as $bien) {
             $bien->url_image = $bien->getUrlImage();
-            $bien->hasfav = $user->favoris()->where('bien_id', $bien->id)->exists();
+
+            if($user){
+                $bien->hasfav = $user->favoris()->where('bien_id', $bien->id)->exists();
+            }else{
+                $bien->hasfav = false;
+            }
 
         }
 
@@ -185,24 +193,34 @@ class BienController extends Controller
         // Récupérer l'URL de l'image pour le bien
         $bien->url_image = $bien->getUrlImage();
         $bien->villes= $bien->getVille();
-        $bien->hasfav = $user->favoris()->where('bien_id', $bien->id)->exists();
+        if($user){
+            $bien->hasfav = $user->favoris()->where('bien_id', $bien->id)->exists();
+        }else{
+            $bien->hasfav = false;
+        }
 
         if($bien->type_id===1){
 
             $bien->etage=$bien->appartement->etage;
             $bien->nbrchambres=$bien->appartement->nbrchambres;
+            
 
         }
         if($bien->type_id===2){
             $bien->nbrchambres=$bien->maison->nbrchambres;
             $bien->nbrsallesbain=$bien->maison->nbrsallesbain;
+            $bien->nbrgarage= $bien->maison->nbrgarage;
 
+        }
+        if($bien->type_id===3){
+            $bien->etage=$bien->studio->etage;
         }
         // Passer les détails du bien à la vue Inertia
         return Inertia::render('Details', ['bien' => $bien,'options'=>$bien->options]);
     }
     public function store(StoreBienRequest $request)
     {
+
         // Validation des données
         $src_image = $request->file('src_image')->store('images', 'public');
 
@@ -233,6 +251,7 @@ class BienController extends Controller
         // Insérer les données spécifiques en fonction du type de bien
         switch ($request->type_id) {
             case 1: // Appartement
+
                 Appartement::create([
                     'bien_id' => $bien->id,
                     'etage' => $request->etage,
@@ -265,9 +284,102 @@ class BienController extends Controller
         return  redirect()->route('userBiens')->with('success','Succès!! Le bien a été bien enregistré');
     }
 
-    public function update(Request $request, $id){
+    public function update(StoreBienRequest $request, $id)
+    {
+        // Trouver le bien par ID
+        $bien = Bien::findOrFail($id);
 
+        // Mettre à jour les informations du bien
+        $bien->update([
+            'user_id' => auth()->id(),
+            'type_id' => $request->type_id,
+            'operation_id' => $request->operation_id,
+            'ville_id' => $request->ville_id,
+            'titre' => $request->titre,
+            'description' => $request->description,
+            'prix' => $request->prix,
+            'annee_construction' => $request->annee_construction,
+            'superficie' => $request->superficie,
+            'adresse' => $request->adresse,
+            'statut' => $request->statut,
+        ]);
+
+        // Mettre à jour la photo si une nouvelle image est téléchargée
+        if ($request->hasFile('src_image')) {
+            $imagePath = $request->file('src_image')->store('images', 'public');
+            if ($bien->photo) {
+                // Supprimer l'ancienne image
+                Storage::disk('public')->delete($bien->photo->src_image);
+                $bien->photo()->update(['src_image' => $imagePath]);
+            } else {
+                $bien->photo()->create(['src_image' => $imagePath]);
+            }
+        }
+
+        // Synchroniser les options sélectionnées
+        $bien->options()->sync($request->options);
+
+        // Mettre à jour ou créer les informations spécifiques en fonction du type de bien
+        switch ($request->type_id) {
+            case 1: // Appartement
+                $bien->appartement()->updateOrCreate(
+                    ['bien_id' => $bien->id],
+                    ['etage' => $request->etage, 'nbrchambres' => $request->nbrchambres]
+                );
+                break;
+            case 2: // Maison
+                $bien->maison()->updateOrCreate(
+                    ['bien_id' => $bien->id],
+                    ['nbrchambres' => $request->nbrchambres, 'nbrsallesbain' => $request->nbrsallesbain, 'nbrgarage' => $request->nbrgarage]
+                );
+                break;
+            case 3: // Studio
+                $bien->studio()->updateOrCreate(
+                    ['bien_id' => $bien->id],
+                    ['etage' => $request->etage]
+                );
+                break;
+            case 4: // Terrain
+                $bien->terrain()->updateOrCreate(
+                    ['bien_id' => $bien->id]
+                );
+                break;
+        }
+
+        // Rediriger l'utilisateur avec un message de succès
+        return redirect()->route('userBiens')->with('success', 'Succès !! Le bien a été bien mis à jour');
     }
+
+    public function edit($id)
+    {
+        $bien = Bien::with('options')->findOrFail($id);
+
+        $types = Type::all();
+        $villes = Ville::all();
+        $operations = Operation::all();
+        $options = Option::all();
+        if($bien->type_id===1){
+
+            $bien->etage=$bien->appartement->etage;
+            $bien->nbrchambres=$bien->appartement->nbrchambres;
+
+        }
+        if($bien->type_id===2){
+            $bien->nbrchambres=$bien->maison->nbrchambres;
+            $bien->nbrsallesbain=$bien->maison->nbrsallesbain;
+            $bien->nbrgarage=$bien->maison->nbrgarage;
+
+        }
+
+        return Inertia::render('Edit', [
+            'bien' => $bien,
+            'types' => $types,
+            'villes' => $villes,
+            'operations' => $operations,
+            'options' => $options
+        ]);
+    }
+
     public function destroy($id)
     {
         $user = auth()->user();
@@ -289,10 +401,7 @@ class BienController extends Controller
             $bien->hasfav = $user->favoris()->where('bien_id', $bien->id)->exists();
         }
         // Redirection vers la page des biens de l'utilisateur avec un message de succès
-        return Inertia::render('UserBiens',[
-            'biens' =>  $biens,
-            'success'=>'Le bien a été supprimé avec succès!!'
-        ]);
+        return to_route('userBiens');
     }
     public function create(){
         $types = Type::all();

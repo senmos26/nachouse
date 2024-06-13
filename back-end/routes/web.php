@@ -26,7 +26,7 @@ use Inertia\Inertia;
 
 Route::get('/', function () {
 
-    $biens = Bien::with('type', 'photo')->inRandomOrder()->limit(6)->get();
+    $biens = Bien::getBiensWithValidatedPublication();
     $types = Type::all();
     $villes = Ville::all();
     $operations = Operation::all();
@@ -42,7 +42,7 @@ Route::get('/', function () {
         'phpVersion' => PHP_VERSION,
         'biens' => $biens, 'types' => $types, 'villes' => $villes, 'operations' => $operations
     ]);
-});
+})->name('home');
 
 //Route::get('/dashboard', function () {
    // return Inertia::render('Dashboard');
@@ -70,6 +70,9 @@ Route::group(['middleware' => 'auth'], function() {
 
     Route::group(['middleware' => 'checkRole:admin'], function() {
         Route::get('/adminDashboard',[AdminController::class,'index'])->name('adminDashboard');
+        Route::get('/publications/{id}', [AdminController::class, 'show'])->name('publications.show');
+        Route::get('/utilisateurs',[UserController::class,'getAll'])->name('admin.users');
+        Route::delete('/users/{id}',[UserController::class,'destroy'])->name('admin.users.destroy');
         Route::get('/adminDashboard/publications',[AdminController::class,'publications'])->name('adminDashboard.biens');
         Route::delete('/publications/{id}', [AdminController::class, 'destroy'])->name('publications.destroy');
         Route::put('/publications/{id}/validate', [AdminController::class, 'validatePublication'])->name('publications.validate');
@@ -85,7 +88,7 @@ Route::group(['middleware' => 'auth'], function() {
         Route::post('/biens/{bien}/add-favoris', [BienController::class, 'addFavoris'])->name('biens.add-favoris');
         Route::get('/biens/create',[BienController::class,'create'])->name('biens.create');
         Route::post('/biens/store',[BienController::class,'store'])->name('biens.store');
-        Route::put('/biens/{id}/update',[BienController::class,'update'])->name('biens.update');
+        Route::put('/biens/update/{id}',[BienController::class,'update'])->name('biens.update');
         Route::get('/biens/{id}/edit',[BienController::class,'edit'])->name('biens.edit');
         Route::delete('/biens/{id}/destroy',[BienController::class,'destroy'])->name('biens.destroy');
         Route::post('/biens/{id}/toggle-favorite', [BienController::class, 'toggleFavorite'])->name('biens.toggleFavorite');

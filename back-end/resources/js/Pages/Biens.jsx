@@ -48,11 +48,7 @@ function Biens({ biens, types, villes, operations ,auth}) {
 
                 </div>
             </div>
-            <div className={"center"}>
-                <InertiaLink href={'/biens'} className="bg-custom  text-white font-bold py-2 px-4 rounded w-80">
-                    Voir plus
-                </InertiaLink>
-            </div>
+
             <Footer/>
 
 

@@ -95,7 +95,7 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-        //
+
     }
 
     /**
@@ -118,7 +118,30 @@ class UserController extends Controller
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
+    { $user = User::findOrFail($id);
+
+        // Supprimer les biens associés
+        foreach ($user->biens as $bien) {
+            $bien->delete();
+        }
+
+        // Supprimer les messages associés
+        foreach ($user->messages as $message) {
+            $message->delete();
+        }
+
+        // Supprimer d'autres entités associées si nécessaire
+        // foreach ($user->otherEntities as $entity) {
+        //     $entity->delete();
+        // }
+
+        // Enfin, supprimer l'utilisateur
+        $user->delete();
+        return redirect()->route('adminDashboard.biens');
+    }
+    public  function  getAll()
     {
-        //
+        $users = User::all();
+        return Inertia::render('Users',["users"=>$users] );
     }
 }

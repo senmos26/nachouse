@@ -55,20 +55,19 @@ function FilterForm({ types, villes, operations, setBiens }) {
         }
     };
 
-
-
     return (
-        <form onSubmit={handleSubmit} className="container mx-auto py-2" method='post' >
+        <form onSubmit={handleSubmit} className="container mx-auto py-2" method='post'>
             <div className="flex justify-center mb-4">
                 {operations.map((operation) => (
-                    <div key={operation.id} className="mr-2">
+                    <div key={operation.id} className="mr-2  ">
                         <input
                             type="checkbox"
                             value={operation.id}
                             name="operation_id"
                             onChange={handleChange}
-                        />{' '}
-                        {operation.nom}
+                            className="mr-1"
+                        />
+                        <label className="text-black text-2xl">{operation.nom}</label>
                     </div>
                 ))}
             </div>
@@ -77,7 +76,7 @@ function FilterForm({ types, villes, operations, setBiens }) {
                     <select
                         name="type_id"
                         onChange={handleChange}
-                        className="mr-1 py-2 px border rounded focus:outline-none focus:shadow-outline"
+                        className="mr-1 py-2 px-3 border rounded focus:outline-none focus:shadow-outline"
                     >
                         <option value="">Sélectionnez un type</option>
                         {types.map((type) => (
@@ -89,7 +88,7 @@ function FilterForm({ types, villes, operations, setBiens }) {
                     <select
                         name="ville_id"
                         onChange={handleChange}
-                        className="mr-1 py-2 px-10 border rounded focus:outline-none focus:shadow-outline"
+                        className="mr-1 py-2 px-3 border rounded focus:outline-none focus:shadow-outline"
                     >
                         <option value="">Ville</option>
                         {villes.map((ville) => (
@@ -102,12 +101,13 @@ function FilterForm({ types, villes, operations, setBiens }) {
                         type="text"
                         name="keyword"
                         onChange={handleChange}
-                        className="py-2 px-2 border rounded focus:outline-none focus:shadow-outline"
+                        className="py-2 px-3 border rounded focus:outline-none focus:shadow-outline"
                         placeholder="Autre filtre..."
                     />
                     <button
                         type="submit"
-                        className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 ml-1 rounded focus:outline-none focus:shadow-outline"
+                        className="bg-[#20334F]
+                         text-white font-bold py-2 px-4 ml-1 rounded focus:outline-none focus:shadow-outline"
                     >
                         Rechercher
                     </button>

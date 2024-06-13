@@ -1,70 +1,97 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Head, router, useForm, usePage } from "@inertiajs/react";
 import SideBarUser from '@/Components/SideBarUser';
-import { FaTrash, FaCheck, FaTimes } from 'react-icons/fa';
+import { FaCheck, FaTimes, FaTrash } from 'react-icons/fa';
+import { RiDeleteBin5Line } from "react-icons/ri";
+import 'ag-grid-community/styles/ag-grid.css';
+import 'ag-grid-community/styles/ag-theme-alpine.css';
+import { AgGridReact } from 'ag-grid-react';
+import { Head, router, usePage } from "@inertiajs/react";
+import Sidebar from "@/Components/SideBar";
 
 export default function Publications({ publications, auth, message }) {
-    const { put } = useForm();
     const [displaySuccess, setDisplaySuccess] = useState(message);
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 5;
-    const [searchTitre, setSearchTitre] = useState("");
-    const [searchValidation, setSearchValidation] = useState("");
     const { props } = usePage();
+    const [gridApi, setGridApi] = useState(null);
+    const [gridColumnApi, setGridColumnApi] = useState(null);
 
     useEffect(() => {
-        setDisplaySuccess(message);
-        if (message) {
+        if (displaySuccess) {
             const timer = setTimeout(() => {
                 setDisplaySuccess(null);
-            }, 5000);
+            }, 3000);
+
             return () => clearTimeout(timer);
         }
-    }, [message]);
+    }, [displaySuccess]);
 
-    useEffect(() => {
-        if (props.publications.length > 0) {
-            setCurrentPage(1);
-        }
-    }, [props.publications]);
-
-    const handleDelete = (id) => {
-        if (confirm(`Voulez-vous supprimer la publication d'ID ${id}?`)) {
+    const handleDelete = useCallback((id) => {
+        if (confirm(`Voulez-vous supprimer la publication d'ID ${id} ?`)) {
             router.delete(`/publications/${id}`);
+            setDisplaySuccess("Publication supprimée avec succès");
         }
-    };
+    }, []);
 
-    const handleValidate = (id) => {
-        if (confirm(`Voulez-vous valider la publication d'ID ${id}?`)) {
-            put(`/publications/${id}/validate`);
+    const columnDefs = useMemo(() => [
+        { headerName: 'ID', field: 'id', sortable: true, filter: true, cellStyle: { textAlign: 'center',fontSize:20, marginTop: 22 } },
+        {
+            headerName: 'Image',
+            field: 'bien.url_image',
+            autoHeight: true,
+            filter:false,
+            cellRenderer: ({ value }) => value ? <img src={value} alt="bien" style={{ height: 100, width: 200 }} /> : <p>Pas d'image</p>,
+            cellStyle: { textAlign: 'center' }
+        },
+        { headerName: 'Titre', field: 'bien.titre', sortable: true, filter: true, cellStyle: { textAlign: 'center',fontSize:20, marginTop: 22 } },
+        { headerName: 'Date de création', field: 'created_at', sortable: true, filter: true, cellStyle: { textAlign: 'center',fontSize:20, marginTop: 22 } },
+        {
+            headerName: 'Validation',
+            field: 'validation',
+            cellRenderer: ({ value }) => value ?
+            <button type="button" class="text-white bg-gradient-to-r from-green-600 via-green-600 to-green-600 hover:bg-gradient-to-br focus:ring-4 focus:outline-none dark:focus:ring-green-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2">Validée</button>
+               :
+               <button type="button" class="text-white bg-gradient-to-r from-red-600 via-red-600 to-red-600 hover:bg-gradient-to-br focus:ring-4 focus:outline-none dark:focus:ring-red-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2">Non Validée</button>
+       ,
+        cellStyle
+:
+    {
+        textAlign: 'center', marginTop
+    :
+        22
+    }
+},
+        {
+            headerName: 'Actions',
+            field: 'id',
+            cellRenderer: ({ value }) =>
+                <div className="flex space-x-2 justify-center">
+                   <button type="button" class="text-white bg-gradient-to-r from-blue-400
+                    via-blue-600 to-blue-600 hover:bg-gradient-to-br focus:ring-4 focus:outline-none
+                     focus:ring-blue-200 dark:focus:ring-blue-700 shadow-lg shadow-blue-5400/50 dark:shadow-lg
+                      dark:shadow-blue-500/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 " onClick={() => router.get(`/publications/${value}`)} title='voir les détails'>Voir les Détails</button>
+                   
+                    <button className="text-red-500 text-3xl" onClick={() => handleDelete(value)} title='supprimer'>
+                    <RiDeleteBin5Line />
+                    </button>
+                </div>,
+            cellStyle: { textAlign: 'center', marginTop: 22 }
         }
-    };
+    ], [handleDelete]);
 
-    const handleDevalidate = (id) => {
-        if (confirm(`Voulez-vous dévalider la publication d'ID ${id}?`)) {
-            put(`/publications/${id}/devalidate`);
-        }
-    };
+    const onGridReady = useCallback((params) => {
+        setGridApi(params.api);
+        setGridColumnApi(params.columnApi);
+        params.api.sizeColumnsToFit(); // Ajuste les colonnes pour s'adapter à l'espace disponible
 
-    const filteredPublications = publications.filter(publication =>
-        publication.bien.titre.toLowerCase().includes(searchTitre.toLowerCase()) &&
-        (searchValidation === "" || publication.validation.toString() === searchValidation)
-    );
-
-    const totalPages = Math.ceil(filteredPublications.length / itemsPerPage);
-    const paginatedPublications = filteredPublications.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-
-    const handlePrevPage = () => {
-        setCurrentPage(prevPage => Math.max(prevPage - 1, 1));
-    };
-
-    const handleNextPage = () => {
-        setCurrentPage(prevPage => Math.min(prevPage + 1, totalPages));
-    };
+        // Ajuste automatiquement la hauteur des lignes en fonction du contenu
+        params.api.forEachNode((node) => {
+            node.setRowHeight(50); // Hauteur par défaut des lignes
+            params.api.onRowHeightChanged();
+        });
+    }, []);
 
     return (
-        <AuthenticatedLayout user={auth.user} header={<h2 className="font-semibold text-xl text-gray-800 leading-tight">Dashboard</h2>}>
+        <AuthenticatedLayout user={auth.user} header={<h2 className="font-semibold text-xl text-gray-800 leading-tight">Publications</h2>}>
             <Head title="Publications" />
             <div className="py-5">
                 <div className="mx-auto sm:px-6 lg:px-8">
@@ -74,87 +101,31 @@ export default function Publications({ publications, auth, message }) {
                             {displaySuccess && (
                                 <div className="py-2 px-4 text-white rounded mb-4 bg-green-400">{displaySuccess}</div>
                             )}
-                            <div className="mb-4 flex space-x-4">
-                                <input
-                                    type="text"
-                                    placeholder="Filtrer par titre"
-                                    value={searchTitre}
-                                    onChange={(e) => setSearchTitre(e.target.value)}
-                                    className="p-2 border border-gray-300 rounded w-1/3"
+                            <div className="ag-theme-alpine" style={{ height: 800, width: '100%' }}>
+                                <AgGridReact
+                                    rowData={publications}
+                                    columnDefs={columnDefs}
+                                    pagination={true}
+                                    paginationPageSize={5}
+                                    onGridReady={onGridReady}
+                                    domLayout='autoHeight'
+                                    defaultColDef={{
+                                        flex: 1,
+                                        minWidth: 100,
+                                        filter: true,
+                                        sortable: true,
+                                        resizable: true,
+                                        floatingFilter: true // Active la barre de recherche sous chaque entête de colonne
+                                    }}
+                                    enableFilter={true}
+                                    animateRows={true}
+                                    rowSelection="single"
+                                    rowHeight={100}
                                 />
-                                <select
-                                    value={searchValidation}
-                                    onChange={(e) => setSearchValidation(e.target.value)}
-                                    className="p-2 border border-gray-300 rounded w-1/3"
-                                >
-                                    <option value="">Toutes</option>
-                                    <option value="1">Validées</option>
-                                    <option value="0">En attente</option>
-                                </select>
-                            </div>
-                            <div className="overflow-x-auto">
-                                <table className="table-auto w-full border-collapse">
-                                    <thead>
-                                        <tr className="bg-gray-200">
-                                            <th className="px-4 py-2">ID</th>
-                                            <th className="px-4 py-2">Image</th>
-                                            <th className="px-4 py-2">Titre</th>
-                                            <th className="px-4 py-2">Date de création</th>
-                                            <th className="px-4 py-2">Validation</th>
-                                            <th className="px-4 py-2">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {paginatedPublications.map(publication => (
-                                            <tr key={publication.id} className="hover:bg-gray-100">
-                                                <td className="border px-4 py-2">{publication.id}</td>
-                                                <td className="border px-4 py-2">
-                                                    {publication.bien.url_image && (
-                                                        <img src={publication.bien.url_image} alt={publication.bien.titre} className="h-12 w-20 object-cover" />
-                                                    )}
-                                                </td>
-                                                <td className="border px-4 py-2">{publication.bien.titre}</td>
-                                                <td className="border px-4 py-2">{publication.created_at}</td>
-                                                <td className="border px-4 py-2 text-center">{publication.validation ? <FaCheck className="text-green-500" /> : 'En attente'}</td>
-                                                <td className="border px-4 py-2 flex space-x-2 justify-center">
-                                                    {publication.validation ? (
-                                                        <button className="text-yellow-500" onClick={() => handleDevalidate(publication.id)}>
-                                                            Dévalider
-                                                        </button>
-                                                    ) : (
-                                                        <button className="text-blue-500" onClick={() => handleValidate(publication.id)}>
-                                                            Valider
-                                                        </button>
-                                                    )}
-                                                    <button className="text-red-500" onClick={() => handleDelete(publication.id)}>
-                                                        <FaTrash />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                                <div className="flex justify-between mt-4">
-                                    <button
-                                        className="px-4 py-2 bg-gray-300 rounded"
-                                        onClick={handlePrevPage}
-                                        disabled={currentPage === 1}
-                                    >
-                                        Précédent
-                                    </button>
-                                    <span>Page {currentPage} de {totalPages}</span>
-                                    <button
-                                        className="px-4 py-2 bg-gray-300 rounded"
-                                        onClick={handleNextPage}
-                                        disabled={currentPage === totalPages}
-                                    >
-                                        Suivant
-                                    </button>
-                                </div>
                             </div>
                         </div>
                     </div>
-                    <SideBarUser />
+                    <Sidebar/>
                 </div>
             </div>
         </AuthenticatedLayout>

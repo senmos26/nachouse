@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bien;
 use App\Models\Studio;
 use App\Models\Appartement;
 use App\Models\Maison;
@@ -10,6 +11,7 @@ use App\Models\Publication;
 use App\Models\Terrain;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class AdminController extends Controller
@@ -17,23 +19,34 @@ class AdminController extends Controller
     /**
      * Display a listing of the resource.
      */
+
     public function index()
     {
         $stats = [
-            'totalUsers' => User::count(),
-            'totalMaisons' => Maison::count(),
-            'totalAppartements' => Appartement::count(),
-            'totalStudios' => Studio::count(),
-            'totalTerrains' => Terrain::count(),
-            'totalMessages' => Message::count(),
+            'totalUsers' => DB::table('users')->count(),
+            'totalMaisons' => Bien::where('type_id', 2)->count(),
+            'totalAppartements' => Bien::where('type_id', 1)->count(),
+            'totalStudios' => Bien::where('type_id', 3)->count(),
+            'totalTerrains' => Bien::where('type_id', 4)->count(),
+            'totalMessages' => DB::table('messages')->count(),
         ];
 
-        return Inertia::render('AdminDashboard', [
+        $biensByMonth = Bien::select(
+            DB::raw('count(id) as count'),
+            DB::raw('MONTH(created_at) as month'),
+            'type_id'
+        )
+            ->groupBy('month', 'type_id')
+            ->get();
 
-            'stats' => $stats
+        return inertia('AdminDashboard', [
+
+            'stats' => $stats,
+            'biensByMonth' => $biensByMonth,
         ]);
-
     }
+
+
 
     public function validatePublication($id)
     {
@@ -41,64 +54,63 @@ class AdminController extends Controller
 
         // Vérifier si la publication existe
         if (!$publication) {
-            return Inertia::render('Publications', [
-                'publications' => Publication::with('bien')->get(),
-                'message' => 'La publication n\'existe pas',
-            ]);
+            return redirect()->route('publications.show',$id);
         }
 
         // Mettre à jour le statut de validation de la publication
         $publication->validation = 1;
+        $publication->raison_devalidation = null; // Effacer la raison de dévalidation si elle existait
         $publication->save();
 
         // Retourner une réponse appropriée
-        return Inertia::render('Publications', [
-            'publications' => Publication::with('bien')->get(),
-            'message' => 'La publication a été validée avec succès',
-        ]);
+        return redirect()->route('publications.show',$id);
     }
 
-    public function devalidatePublication($id)
+    public function devalidatePublication(Request $request, $id)
     {
         $publication = Publication::findOrFail($id);
+
+        // Vérifier si la publication existe
         if (!$publication) {
-            return Inertia::render('Publications', [
-                'publications' => Publication::with('bien')->get(),
-                'message' => 'La publication n\'existe pas',
-            ]);
+            return redirect()->route('publications.show',$id);
         }
+
+        // Valider la demande pour s'assurer que la raison de dévalidation est fournie
+        $request->validate([
+            'raison_devalidation' => 'required|string|max:255',
+        ]);
+
+        // Mettre à jour le statut de validation et ajouter la raison de dévalidation
         $publication->validation = 0;
+        $publication->raison_devalidation = $request->input('raison_devalidation');
         $publication->save();
 
-        return Inertia::render('Publications', [
-            'publications' => Publication::with('bien')->get(),
-            'message' => 'La publication a été dévalidée avec succès',
-        ]);
+        // Retourner une réponse appropriée
+        return redirect()->route('publications.show',$id);
     }
-    // public function putvalidate(Request $request, $id)
-    // {
-    //     // Trouver la publication par son ID
-    //     $publication = Publication::find($id);
 
-    //     // Vérifier si la publication existe
-    //     if (!$publication) {
-    //         return Inertia::render('Publications', [
-    //             'publications' => Publication::with('bien')->get(),
-    //             'message' => 'La publication n\'existe pas',
-    //         ]);
-    //     }
 
-    //     // Mettre à jour le statut de validation de la publication
-    //     $publication->validation = 1;
-    //     $publication->save();
+    public  function show($id)
+    {
+        $bien = Bien::with('type', 'photo', 'options')->findOrFail($id);
 
-    //     // Retourner une réponse appropriée
-    //     return Inertia::render('Publications', [
-    //         'publications' => Publication::with('bien')->get(),
-    //         'message' => 'La publication a été validée avec succès',
-    //     ]);
-    // }
+        $bien->url_image = $bien->getUrlImage();
+        $bien->villes = $bien->getVille();
+        $bien->validation= $bien->publication->validation;
+        $bien->pubid=$bien->publication->id;
 
+        if ($bien->type_id === 1) {
+            $bien->etage = $bien->appartement->etage;
+            $bien->nbrchambres = $bien->appartement->nbrchambres;
+        }
+
+        if ($bien->type_id === 2) {
+            $bien->nbrchambres = $bien->maison->nbrchambres;
+            $bien->nbrsallesbain = $bien->maison->nbrsallesbain;
+        }
+
+        return Inertia::render('DetailPub', ['bien' => $bien, 'options' => $bien->options]);
+    }
     public function publications(){
         // Récupérer toutes les publications avec les détails des biens
         $publications = Publication::with('bien')->get();
@@ -146,10 +158,7 @@ class AdminController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-        //
-    }
+
 
     /**
      * Show the form for editing the specified resource.
@@ -171,7 +180,7 @@ class AdminController extends Controller
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
-    {dd(Publication::findOrFail($id));
+    {
         $publication = Publication::findOrFail($id);
         $publication->delete();
 
